@@ -1,3 +1,4 @@
+import java.util.Base64
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.gradle.api.GradleException
 import org.gradle.api.tasks.Sync
@@ -119,11 +120,23 @@ gdxTeaVM {
 
 // Add favicon support
 tasks.matching { it.name == "gdx_teavm_web_js_build" }.configureEach {
+    val rustPerlin = providers.gradleProperty("rustPerlinWasm").map { rootProject.file(it) }
+    inputs.files(rustPerlin.orNull?.let { listOf(it) } ?: emptyList<File>())
     doLast {
         val index = layout.buildDirectory.file("dist/js/webapp/index.html").get().asFile
         if (index.exists() && !index.readText().contains("rel=\"icon\"")) {
             index.writeText(index.readText().replace("</head>",
                 "<link rel=\"icon\" type=\"image/png\" href=\"assets/ExtraImages/Icons/Unciv128.png\"></head>"))
+        }
+        if (rustPerlin.isPresent) {
+            val encoded = Base64.getEncoder().encodeToString(rustPerlin.get().readBytes())
+            val script = """<script>
+                try {
+                    const bytes = Uint8Array.from(atob('$encoded'), c => c.charCodeAt(0));
+                    globalThis.uncivPerlinNoise = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.noise;
+                } catch (error) { console.warn("Using Kotlin terrain noise", error); }
+                </script>"""
+            index.writeText(index.readText().replace("</head>", script + "</head>"))
         }
     }
 }

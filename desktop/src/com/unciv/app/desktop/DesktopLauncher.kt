@@ -38,6 +38,7 @@ internal object DesktopLauncher {
 
     @JvmStatic
     fun main(arg: Array<String>) {
+        RustPerlin.install()
 
         // Find the index of the "-creategame" parameter
         val createGameArg = arg.find { it.startsWith("--creategame=") }

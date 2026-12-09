@@ -6,7 +6,13 @@ import kotlin.math.floor
 // version 1.1.3
 // From https://rosettacode.org/wiki/Perlin_noise#Kotlin
 
+fun interface NoiseSampler {
+    fun sample(x: Double, y: Double, z: Double): Double
+}
+
 object Perlin {
+    var platformSampler: NoiseSampler? = null
+
 
     private val permutation = intArrayOf(
             151, 160, 137,  91,  90,  15, 131,  13, 201,  95,  96,  53, 194, 233,   7, 225,
@@ -79,6 +85,7 @@ object Perlin {
     }
 
     fun noise(x: Double, y: Double, z: Double): Double {
+        platformSampler?.let { return it.sample(x, y, z) }
         // Find unit cube that contains point
         val xi = floor(x).toInt() and 255
         val yi = floor(y).toInt() and 255

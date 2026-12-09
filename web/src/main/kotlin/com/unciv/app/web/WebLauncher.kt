@@ -17,6 +17,7 @@ import com.unciv.utils.Tag
 object WebLauncher {
     @JvmStatic
     fun main(args: Array<String>) {
+        WebPerlin.install()
         Display.platform = WebDisplay()
         Fonts.fontImplementation = WebFont()
         Log.backend = WebLogBackend()
